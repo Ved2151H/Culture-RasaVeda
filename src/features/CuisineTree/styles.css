@@ -1,21 +1,404 @@
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body { background: #0e0600; font-family: 'DM Sans', sans-serif; }
-.page { min-height: calc(100vh - 60px); background: #0e0600; padding: 2.5rem 2rem; max-width: 1100px; margin: 0 auto; }
-.page-header { margin-bottom: 2rem; }
-.page-back { font-size: 0.8rem; color: rgba(255,153,51,0.5); cursor: pointer; text-decoration: none; display: inline-block; margin-bottom: 1rem; }
-.page-back:hover { color: #FF9933; }
-.page-title { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem,3.5vw,2.2rem); font-weight: 700; color: #f5e6cc; margin-bottom: 0.5rem; }
-.page-sub { font-size: 0.88rem; color: rgba(240,230,211,0.45); line-height: 1.65; }
-.todo-banner { background: rgba(255,153,51,0.08); border: 1px dashed rgba(255,153,51,0.25); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 2rem; font-size: 0.82rem; color: rgba(255,153,51,0.6); line-height: 1.6; }
-.todo-banner strong { color: #FF9933; display: block; margin-bottom: 4px; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
-.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
-.filter-btn { font-size: 0.78rem; padding: 6px 16px; border: 1px solid rgba(255,153,51,0.15); border-radius: 999px; background: rgba(255,255,255,0.03); color: rgba(240,230,211,0.5); cursor: pointer; transition: all 0.15s; }
-.filter-btn.active, .filter-btn:hover { background: rgba(255,153,51,0.12); border-color: rgba(255,153,51,0.4); color: #FF9933; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 1rem; }
-.card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,153,51,0.1); border-radius: 14px; overflow: hidden; transition: border-color 0.2s; }
-.card:hover { border-color: rgba(255,153,51,0.3); }
-.card-img { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; background: rgba(255,153,51,0.05); }
-.card-body { padding: 12px; }
-.card-title { font-size: 0.9rem; font-weight: 500; color: #f5e6cc; margin-bottom: 4px; }
-.card-sub { font-size: 0.78rem; color: rgba(240,230,211,0.4); margin-bottom: 8px; }
-.tag { display: inline-block; font-size: 0.68rem; padding: 2px 9px; border-radius: 999px; background: rgba(255,153,51,0.1); color: rgba(255,153,51,0.7); }
+/* ─────────────────────────────────────────
+   RasaVeda — Cuisine Family Tree
+   Design: dark saffron (#0e0600 bg, #FF9933 accent)
+   Fonts: Playfair Display (headings), DM Sans (body)
+───────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap');
+
+/* ── Page ── */
+.ct-page {
+  min-height: calc(100vh - 60px);
+  background: #0e0600;
+  color: #f0e6d3;
+  font-family: 'DM Sans', sans-serif;
+  padding: 2.5rem 2rem 5rem;
+  max-width: 1140px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ── Header ── */
+.ct-header {
+  margin-bottom: 2.5rem;
+}
+
+.ct-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #FF9933;
+  background: rgba(255,153,51,0.1);
+  border: 1px solid rgba(255,153,51,0.2);
+  padding: 5px 18px;
+  border-radius: 999px;
+  margin-bottom: 1.2rem;
+}
+
+.ct-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: #f5e6cc;
+  margin-bottom: 0.6rem;
+  letter-spacing: -0.02em;
+}
+
+.ct-accent {
+  color: #FF9933;
+  font-style: italic;
+}
+
+.ct-sub {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: rgba(240,230,211,0.45);
+  max-width: 520px;
+}
+
+/* ── Body Layout ── */
+.ct-body {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+/* ── Tree Wrap ── */
+.ct-tree-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.ct-tree-hint {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,153,51,0.3);
+  margin-bottom: 1.5rem;
+}
+
+.ct-tree {
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+/* ── Tree Node ── */
+.ct-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* depth-based left-border accent */
+.ct-node[data-depth="0"] > .ct-node-inner > .ct-box { min-width: 200px; }
+.ct-node[data-depth="1"] > .ct-node-inner > .ct-box { min-width: 150px; }
+.ct-node[data-depth="2"] > .ct-node-inner > .ct-box { min-width: 120px; }
+
+.ct-node-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/* Vertical connector from parent down to this node */
+.ct-connector {
+  width: 1px;
+  height: 20px;
+  background: rgba(255,153,51,0.2);
+  margin-bottom: 0;
+}
+
+/* The node box */
+.ct-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,153,51,0.15);
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: rgba(240,230,211,0.7);
+  transition: transform 0.18s ease, border-color 0.18s ease,
+              background 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
+}
+
+.ct-box:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,153,51,0.4);
+  background: rgba(255,153,51,0.07);
+  color: #f5e6cc;
+}
+
+.ct-box.active {
+  border-color: #FF9933;
+  background: rgba(255,153,51,0.12);
+  color: #FF9933;
+  box-shadow: 0 0 16px rgba(255,153,51,0.15);
+}
+
+.ct-box.leaf {
+  font-size: 0.78rem;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+
+.ct-box-emoji {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.ct-box-name {
+  line-height: 1.2;
+}
+
+.ct-box-toggle {
+  font-size: 0.85rem;
+  color: rgba(255,153,51,0.5);
+  margin-left: 2px;
+  font-weight: 700;
+}
+
+.ct-box.active .ct-box-toggle {
+  color: #FF9933;
+}
+
+/* ── Children container ── */
+.ct-children {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  position: relative;
+  padding-top: 0;
+  margin-top: 0;
+  flex-wrap: wrap;
+}
+
+/* Horizontal bar connecting siblings */
+.ct-children::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 1px;
+  width: calc(100% - 80px);
+  background: rgba(255,153,51,0.15);
+  pointer-events: none;
+}
+
+/* Each child gets a top connector */
+.ct-children > .ct-node > .ct-node-inner > .ct-connector {
+  margin-top: 0;
+}
+
+/* ── Side Panel ── */
+.ct-panel {
+  width: 320px;
+  flex-shrink: 0;
+  background: #160800;
+  border: 1px solid rgba(255,153,51,0.15);
+  border-radius: 18px;
+  padding: 1.5rem;
+  position: sticky;
+  top: 80px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,153,51,0.2) transparent;
+  opacity: 0;
+  transform: translateX(16px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.ct-panel.open {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.ct-panel-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 1rem;
+}
+
+.ct-panel-emoji {
+  font-size: 2.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px rgba(255,153,51,0.35));
+}
+
+.ct-panel-eyebrow {
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,153,51,0.4);
+  margin-bottom: 3px;
+}
+
+.ct-panel-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f5e6cc;
+  line-height: 1.2;
+  flex: 1;
+}
+
+.ct-panel-close {
+  font-size: 0.75rem;
+  color: rgba(240,230,211,0.3);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,153,51,0.1);
+  border-radius: 7px;
+  padding: 5px 9px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.ct-panel-close:hover {
+  color: #FF9933;
+  border-color: rgba(255,153,51,0.35);
+}
+
+.ct-panel-divider {
+  height: 1px;
+  background: rgba(255,153,51,0.1);
+  margin-bottom: 1rem;
+}
+
+.ct-panel-desc {
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: rgba(240,230,211,0.5);
+  margin-bottom: 1.25rem;
+}
+
+.ct-panel-section {
+  margin-bottom: 1.25rem;
+}
+
+.ct-section-label {
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,153,51,0.4);
+  margin-bottom: 0.6rem;
+}
+
+/* Dish list */
+.ct-dishes {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ct-dishes li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: rgba(240,230,211,0.65);
+}
+
+.ct-dish-bullet {
+  font-size: 0.55rem;
+  color: #FF9933;
+  flex-shrink: 0;
+}
+
+/* Sub-region quick-nav */
+.ct-subnodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ct-subnode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: rgba(255,153,51,0.65);
+  background: rgba(255,153,51,0.07);
+  border: 1px solid rgba(255,153,51,0.18);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.ct-subnode-btn:hover {
+  background: rgba(255,153,51,0.14);
+  border-color: rgba(255,153,51,0.4);
+  color: #FF9933;
+}
+
+/* ── Mobile overlay ── */
+.ct-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(3px);
+  z-index: 199;
+}
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .ct-body {
+    flex-direction: column;
+  }
+
+  .ct-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    width: 100%;
+    max-height: 65vh;
+    border-radius: 20px 20px 0 0;
+    border: none;
+    border-top: 1px solid rgba(255,153,51,0.2);
+    transform: translateY(100%);
+    opacity: 1;
+    z-index: 200;
+  }
+
+  .ct-panel.open {
+    transform: translateY(0);
+  }
+
+  .ct-overlay {
+    display: block;
+  }
+}
+
+@media (max-width: 600px) {
+  .ct-page { padding: 1.5rem 1rem 4rem; }
+  .ct-children { gap: 0.5rem; }
+  .ct-box { font-size: 0.75rem; padding: 8px 12px; }
+}
