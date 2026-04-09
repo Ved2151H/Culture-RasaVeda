@@ -1,55 +1,95 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
 import "./styles.css";
 
-export default function MultilingualSupport() {
-  /*
-=========================================================
- FEATURE: Multilingual Recipe Support
-=========================================================
+const languages = ["English", "Tamil", "Bengali", "Marathi", "Hindi"];
 
- GOAL:
-Browse recipes filtered by language.
+const recipes = [
+  {
+    name: {
+      English: "Biryani",
+      Tamil: "பிரியாணி",
+      Hindi: "बिरयानी",
+    },
+    available: ["English", "Tamil", "Hindi"],
+  },
+  {
+    name: {
+      English: "Rasgulla",
+      Bengali: "রসগোল্লা",
+    },
+    available: ["English", "Bengali"],
+  },
+  {
+    name: {
+      English: "Puran Poli",
+      Marathi: "पुरणपोळी",
+    },
+    available: ["English", "Marathi"],
+  },
+];
 
----------------------------------------------------------
- REQUIREMENTS:
-1. Static recipes array with a language field
-2. Language selector buttons: All, Tamil, Bengali, Marathi, Hindi
-3. Clicking a language filters the recipe cards
-4. Each card shows a language badge
+export default function MultilingualRecipes() {
+  const [selectedLang, setSelectedLang] = useState("English");
 
----------------------------------------------------------
- IMPLEMENTATION STEPS:
-
-STEP 1 — Create recipes array with language field
-STEP 2 — Add useState for selectedLanguage
-STEP 3 — Filter recipes by selectedLanguage
-STEP 4 — Render language selector buttons
-STEP 5 — Render recipe cards with language badge
-
----------------------------------------------------------
- EXPECTED OUTPUT:
-
-✔ Language buttons visible
-✔ Clicking a language filters recipes
-✔ Each recipe card shows a language badge
-
----------------------------------------------------------
- DO NOT:
-- Integrate any translation API
-=========================================================
-*/
   return (
-    <div className="feature-page">
-      <Link to="/" className="page-back">← Back</Link>
-      <h1>Multilingual Recipe Support</h1>
+    <div className="modal-overlay">
+      <div className="modal-box">
+        {/* Header */}
+        <div className="header">
+          <div>
+            <h2>Multilingual Recipe Support</h2>
+            <p className="sub">Localisation • Difficulty: Easy</p>
+          </div>
+          <span className="close">✕</span>
+        </div>
 
-      <div className="todo-box">
-        <p>Language selector + filtered recipe cards with language badge</p>
+        {/* Language Selector */}
+        <div className="lang-selector">
+          <span className="label">Language Selector</span>
+          {languages.map((lang) => (
+            <button
+              key={lang}
+              className={`lang-btn ${
+                selectedLang === lang ? "active" : ""
+              }`}
+              onClick={() => setSelectedLang(lang)}
+            >
+              {lang}
+            </button>
+          ))}
+        </div>
+
+        {/* Description */}
+        <p className="desc">
+          Add a language selector so users can browse recipes in regional
+          languages. UI adapts to selected language with fallback to English.
+        </p>
+
+        {/* Recipe Cards */}
+        <div className="recipe-list">
+          {recipes.map((recipe, i) => {
+            const text =
+              recipe.name[selectedLang] || recipe.name["English"];
+
+            return (
+              <div key={i} className="recipe-card">
+                <h4>{text}</h4>
+
+                <div className="badges">
+                  {recipe.available.map((lang, idx) => (
+                    <span key={idx} className="badge">
+                      {lang}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Footer */}
+        <button className="close-btn">Close</button>
       </div>
-
-      <div className="placeholder">🔤 LanguageSelector (All / TA / BN / MR / HI)</div>
-      <div className="placeholder">🃏 RecipeCards with language badge</div>
     </div>
   );
 }
